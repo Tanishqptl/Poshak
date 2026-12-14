@@ -1,2 +1,2 @@
 # Poshak
-python agent ai 
+AI-agent collaborative development of a Flask and MySQL e-commerce application.
