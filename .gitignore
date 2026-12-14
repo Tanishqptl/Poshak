@@ -1,14 +1,62 @@
-﻿.env
-.env.*
-!.env.example
-
-venv/
+﻿# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
-.pytest_cache/
-.ruff_cache/
+*$py.class
 
-.idea/
+# Virtual environments
+venv/
+env/
+ENV/
+.env
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
 .vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
 .DS_Store
 Thumbs.db
+
+# Database
+*.sqlite
+*.db
+*.sql
+
+# Logs
+*.log
+logs/
+
+# Coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# Pytest
+.pytest_cache/
+.pytest_cache/
+
+# Distribution / Packaging
+dist/
+build/
+*.egg-info/
+
+# Migrations (if using Alembic)
+migrations/versions/*.py
+!migrations/versions/.gitkeep
+
+# Static files collected
+app/static/collected/
+
+# Temporary files
+*.tmp
+*.temp
+tmp/

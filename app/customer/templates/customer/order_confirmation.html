@@ -1,0 +1,115 @@
+{% extends "customer/base.html" %}
+
+{% block title %}Order Confirmation | Poshak{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ url_for('products') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Continue Shopping
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h2 class="h3 fw-bold">Order Confirmation</h2>
+
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <h4 class="alert-heading">Order {{ order_reference }} placed successfully!</h4>
+                <p>Your order has been received. Please pay cash on delivery upon arrival.</p>
+                <hr>
+                <p class="mb-0"><i class="bi bi-check-circle me-2"></i>Order successfully recorded in our system.</p>
+            </div>
+
+            <div class="table-responsive mt-4">
+                <table class="table table-border-bottom mb-4">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-center">Price</th>
+                            <th class="text-center">Quantity</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td class="text-center">₹{{ "%.2f"|format(item.unit_price) }}</td>
+                            <td class="text-center">{{ item.quantity }}</td>
+                            <td class="text-end">₹{{ "%.2f"|format(item.subtotal) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pt-3">
+                <h5 class="fw-bold">Order Total: <span class="text-primary">₹{{ "%.2f"|format(total) }}</span></h5>
+            </div>
+
+            <hr class="my-4">
+
+            <p><strong>Order Reference:</strong> {{ order_reference }}</p>
+            <p><strong>Shipping Address:</strong> {{ shipping_address }}</p>
+            <p><strong>Payment:</strong> Cash on Delivery (COD)</p>
+            <p><strong>Status:</strong> Pending - awaiting delivery</p>
+
+            {% if qr_code %}
+            <div class="text-center mt-4">
+                <img src="{{ qr_code }}" alt="QR code for order {{ order_reference }}" class="img-fluid" style="max-width: 220px;">
+                <p class="text-muted small mt-2 mb-0">Scan for your complete order summary ({{ order_reference }})</p>
+            </div>
+            {% else %}
+            <div class="text-center mt-4" id="order-qr-container" data-qr-url="{{ url_for('customer.order_qr', order_id=order_id) }}"></div>
+            <script>
+                (function () {
+                    var container = document.getElementById('order-qr-container');
+                    var qrUrl = container.dataset.qrUrl;
+                    var attempts = 0;
+
+                    function showQr(dataUrl) {
+                        var img = document.createElement('img');
+                        img.src = dataUrl;
+                        img.alt = 'QR code for order {{ order_reference }}';
+                        img.className = 'img-fluid';
+                        img.style.maxWidth = '220px';
+                        var caption = document.createElement('p');
+                        caption.className = 'text-muted small mt-2 mb-0';
+                        caption.textContent = 'Scan for your complete order summary ({{ order_reference }})';
+                        container.appendChild(img);
+                        container.appendChild(caption);
+                    }
+
+                    function pollQr() {
+                        fetch(qrUrl)
+                            .then(function (resp) { return resp.ok ? resp.json() : null; })
+                            .then(function (data) {
+                                if (data && data.qr_code) {
+                                    showQr(data.qr_code);
+                                } else if (attempts++ < 40) {
+                                    setTimeout(pollQr, 3000);
+                                }
+                            })
+                            .catch(function () {
+                                if (attempts++ < 40) setTimeout(pollQr, 3000);
+                            });
+                    }
+
+                    pollQr();
+                })();
+            </script>
+            {% endif %}
+
+            <div class="mt-4">
+                <a href="{{ url_for('home') }}" class="btn btn-primary w-100">
+                    <i class="bi bi-house me-1"></i>Continue Shopping
+                </a>
+                <a href="{{ url_for('customer.orders') }}" class="btn btn-outline-secondary w-100 mt-2">
+                    <i class="bi bi-cart me-1"></i>View Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
