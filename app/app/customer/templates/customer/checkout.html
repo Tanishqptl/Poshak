@@ -1,0 +1,113 @@
+{% extends "customer/base.html" %}
+
+{% block title %}Checkout | Poshak{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ url_for('customer.cart') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Cart
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h2 class="h4 fw-bold mb-3">Checkout</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="mb-3">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            {% if cart_items %}
+            <h5 class="fw-bold">Order Summary</h5>
+            <table class="table table-border-bottom mb-4">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th class="text-center">Price</th>
+                        <th class="text-center">Quantity</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                {% if item.image_url %}
+                                <img src="{{ item.image_url }}" alt="{{ item.name }}" class="rounded me-2" style="width: 50px; height: 50px; object-fit: cover;">
+                                {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center me-2" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-box text-muted"></i>
+                                </div>
+                                {% endif %}
+                                <span>{{ item.name }}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">₹{{ "%.2f"|format(item.unit_price) }}</td>
+                        <td class="text-center">{{ item.quantity }}</td>
+                        <td class="text-end">₹{{ "%.2f"|format(item.subtotal) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="pt-3">
+                <h5 class="fw-bold">Cart Total: <span class="text-primary">₹{{ "%.2f"|format(total) }}</span></h5>
+            </div>
+
+            <h5 class="fw-bold mt-4">Delivery Details</h5>
+            <form method="POST" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ customer_name }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ customer_email }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="address" class="form-label">Delivery Address</label>
+                    <textarea class="form-control" id="address" name="address" rows="3" required></textarea>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="mb-3">
+                    <p class="mb-0">
+                        <strong>Payment method:</strong> Cash on Delivery (COD)
+                    </p>
+                    <p class="text-muted small">
+                        You will pay for your order when it is delivered. No online payment
+                        required.
+                    </p>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 mt-3">
+                    <i class="bi bi-check me-1"></i>Place Order
+                </button>
+            </form>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-cart text-muted fa-4x mb-3"></i>
+                <h5 class="text-muted">Your cart is empty</h5>
+                <p class="text-muted">Browse our products and add items to your cart.</p>
+                <a href="{{ url_for('products') }}" class="btn btn-primary">
+                    <i class="bi bi-box-seam me-1"></i>Shop All Products
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

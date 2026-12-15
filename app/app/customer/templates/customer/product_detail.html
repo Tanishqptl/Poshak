@@ -1,0 +1,77 @@
+{% extends "customer/base.html" %}
+
+{% block title %}{{ product.name }} | Poshak{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ url_for('products') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-box-arrow-left me-1"></i>Back to Products
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Product Image -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body text-center">
+                    {% if product.image_url %}
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}"
+                         class="img-fluid rounded mb-3" style="max-height: 400px; object-fit: contain;">
+                    {% else %}
+                    <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                         style="height: 400px;">
+                        <i class="bi bi-box text-muted fa-5x"></i>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h1 class="h2 fw-bold mb-3">{{ product.name }}</h1>
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-tags me-1"></i>{{ product.category }}
+                    </p>
+                    <div class="mb-4">
+                        <h5 class="fw-bold text-primary">₹{{ "%.2f"|format(product.price) }}{% set eur_price = get_product_price_in_eur(product.price) %}{% set usd_price = get_product_price_in_usd(product.price) %}{% if eur_price is not none %} <span class="text-muted small fw-normal">€{{ "%.2f"|format(eur_price) }}</span>{% endif %}{% if usd_price is not none %} <span class="text-muted small fw-normal">${{ "%.2f"|format(usd_price) }}</span>{% endif %}</h5>
+                    </div>
+                    {% if product.description %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-2">Description</h6>
+                        <p>{{ product.description }}</p>
+                    </div>
+                    {% endif %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-2">Availability</h6>
+                        {% if product.stock > 0 %}
+                        <span class="badge bg-success">{{ product.stock }} in stock</span>
+                        {% else %}
+                        <span class="badge bg-danger">Out of stock</span>
+                        {% endif %}
+                    </div>
+
+                    {% if product.stock > 0 %}
+                    <form method="POST"
+                          action="{{ url_for('customer.add_to_cart', product_id=product.id) }}"
+                          class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                        </button>
+                    </form>
+                    {% else %}
+                    <button class="btn btn-outline-secondary btn-lg px-5 disabled">
+                        <i class="bi bi-x-circle me-2"></i>Unavailable
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
