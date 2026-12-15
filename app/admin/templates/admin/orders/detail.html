@@ -1,0 +1,141 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Order {{ order.order_reference }} Details | Poshak Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-receipt me-2"></i>Order {{ order.order_reference }} Details</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('admin.orders') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Orders
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Order Summary -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Order Summary</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Order Reference</dt>
+                    <dd class="col-sm-8"><strong>{{ order.order_reference }}</strong></dd>
+                    
+                    <dt class="col-sm-4">Date</dt>
+                    <dd class="col-sm-8">{{ order.created_at.strftime('%Y-%m-%d %H:%M:%S') if order.created_at else 'N/A' }}</dd>
+                    
+                    <dt class="col-sm-4">Customer</dt>
+                    <dd class="col-sm-8">{{ order.customer_name or 'Guest' }}</dd>
+                    
+                    <dt class="col-sm-4">Email</dt>
+                    <dd class="col-sm-8">{{ order.customer_email or 'N/A' }}</dd>
+                    
+                    <dt class="col-sm-4">Total Amount</dt>
+                    <dd class="col-sm-8"><strong class="text-primary">₹{{ "%.2f"|format(order.total_amount) }}</strong></dd>
+                    
+                    <dt class="col-sm-4">Payment Method</dt>
+                    <dd class="col-sm-8"><span class="text-muted">Cash on Delivery</span></dd>
+                    
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        {% set status = order.status %}
+                        {% set badge_class = 'bg-secondary' %}
+                        {% if status == 'pending' %}{% set badge_class = 'bg-warning text-dark' %}
+                        {% elif status == 'processing' %}{% set badge_class = 'bg-info' %}
+                        {% elif status == 'shipped' %}{% set badge_class = 'bg-primary' %}
+                        {% elif status == 'delivered' %}{% set badge_class = 'bg-success' %}
+                        {% elif status == 'cancelled' %}{% set badge_class = 'bg-danger' %}
+                        {% endif %}
+                        <span class="badge {{ badge_class }} fs-6">{{ status|title }}</span>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Update Status -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Update Status</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.update_order_status', order_id=order.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">New Status</label>
+                        <select class="form-select" id="status" name="status" required>
+                            {% for opt in status_options %}
+                            <option value="{{ opt }}" {% if opt == order.status %}selected{% endif %}>{{ opt|title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-arrow-repeat me-2"></i>Update Status
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Shipping Address -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Shipping Address</h6>
+    </div>
+    <div class="card-body">
+        <pre class="mb-0">{{ order.shipping_address or 'Not provided' }}</pre>
+    </div>
+</div>
+
+<!-- Order Items -->
+<div class="card shadow">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Order Items</h6>
+    </div>
+    <div class="card-body">
+        {% if items %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th class="text-center">Price</th>
+                        <th class="text-center">Quantity</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.product_name }}{% if item.product_description %}<br><small class="text-muted">{{ item.product_description }}</small>{% endif %}</td>
+                        <td class="text-center">₹{{ "%.2f"|format(item.product_price) }}</td>
+                        <td class="text-center">{{ item.quantity }}</td>
+                        <td class="text-end"><strong>₹{{ "%.2f"|format(item.subtotal) }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-md-6 offset-md-6">
+                <div class="d-flex justify-content-between border-top pt-3">
+                    <strong>Order Total:</strong>
+                    <strong class="text-primary">₹{{ "%.2f"|format(order.total_amount) }}</strong>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-box text-muted fa-3x mb-3"></i>
+            <p class="text-muted">No items found for this order.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
