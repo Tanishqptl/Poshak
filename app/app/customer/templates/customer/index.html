@@ -1,0 +1,80 @@
+{% extends "customer/base.html" %}
+
+{% block title %}Home | Poshak{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-lg-6 mx-auto text-center">
+            <div class="card shadow border-0">
+                <div class="card-body p-5">
+                    <h1 class="display-5 fw-bold mb-3">Welcome to Poshak</h1>
+                    <p class="lead text-muted mb-4">
+                        Discover quality fashion at affordable prices. Browse our catalogue and find your next favorite piece.
+                    </p>
+                    <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg px-5">
+                        <i class="bi bi-box-seam me-2"></i>Shop All Products
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if products %}
+    <!-- Featured Products -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="h3 fw-bold mb-4 text-center">Featured Products</h2>
+            <div class="row g-4">
+                {% for product in products[:6] %}
+                <div class="col-md-4 col-lg-2">
+                    <div class="card h-100 shadow-sm border-0">
+                        {% if product.image_url %}
+                        <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="bi bi-box text-muted fa-2x"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title fw-bold"><a href="{{ url_for('customer.product_detail', product_id=product.id) }}">{{ product.name }}</a></h6>
+                            <p class="card-text small text-muted">{{ product.category }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold">₹{{ "%.2f"|format(product.price) }}{% set eur_price = get_product_price_in_eur(product.price) %}{% set usd_price = get_product_price_in_usd(product.price) %}{% if eur_price is not none %} <span class="text-muted small fw-normal">€{{ "%.2f"|format(eur_price) }}</span>{% endif %}{% if usd_price is not none %} <span class="text-muted small fw-normal">${{ "%.2f"|format(usd_price) }}</span>{% endif %}</span>
+                                {% if product.stock > 0 %}
+                                <span class="badge bg-success">{{ product.stock }} in stock</span>
+                                {% else %}
+                                <span class="badge bg-danger">Out of stock</span>
+                                {% endif %}
+                            </div>
+                        {% if product.stock > 0 %}
+                        <form method="POST" action="{{ url_for('customer.add_to_cart', product_id=product.id) }}" class="d-inline mt-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary w-100 btn-sm">
+                                <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                            </button>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-outline-secondary w-100 btn-sm disabled mt-2">
+                            <i class="bi bi-x-circle me-1"></i>Unavailable
+                        </button>
+                        {% endif %}
+                    </div>
+                    </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-box-seam fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">No products available</h5>
+        <p class="text-muted">Check back soon for new arrivals.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
